@@ -1,25 +1,29 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getBlogs, getSeoSettings } from '@/lib/db';
-import { generateSiteMetadata } from '@/lib/metadata';
+import { getArticles, type VennerArticleSummary } from '@/lib/venner';
 import BlogListClient from '@/components/blog/BlogListClient';
+import type { BlogPost } from '@/types';
 
 export const revalidate = 60; // Revalidate every minute
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSeoSettings().catch(() => null);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://vennerphotostudio.com';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://vennerphoto.com';
 
   return {
     title: 'Journal & Stories | Venner Photo Studio',
-    description: seo?.meta_description || 'Explore wedding guides, pre-wedding shoot inspiration, studio lighting tips, and photography stories from Venner Photo Studio in Surat.',
+    description:
+      seo?.meta_description ||
+      'Explore wedding guides, pre-wedding shoot inspiration, studio lighting tips, and photography stories from Venner Photo Studio in Surat.',
     metadataBase: new URL(siteUrl),
     alternates: {
       canonical: `${siteUrl}/blog`,
     },
     openGraph: {
       title: 'Journal & Stories | Venner Photo Studio',
-      description: 'Explore wedding guides, pre-wedding shoot inspiration, studio lighting tips, and photography stories from Venner Photo Studio in Surat.',
+      description:
+        'Explore wedding guides, pre-wedding shoot inspiration, studio lighting tips, and photography stories from Venner Photo Studio in Surat.',
       url: `${siteUrl}/blog`,
       siteName: 'Venner Photo Studio',
       type: 'website',
@@ -35,8 +39,58 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+function mapVennerToBlogPost(a: VennerArticleSummary): BlogPost {
+  return {
+    id: a.id,
+    title: a.title,
+    slug: a.slug,
+    excerpt: a.excerpt,
+    content: '',
+    featured_image_url: a.featuredImage?.url || '/uploads/1788853159647_VAPW4871.jpg',
+    category: a.category || 'Guides',
+    author: 'Venner Photo Studio',
+    is_published: true,
+    published_at: a.publishedAt,
+    views: 0,
+    reading_time: a.readingTimeMinutes ? `${a.readingTimeMinutes} min read` : '5 min read',
+    created_at: a.publishedAt,
+    updated_at: a.updatedAt,
+    seo_keywords: a.tags ? a.tags.join(', ') : '',
+  };
+}
+
 export default async function BlogPage() {
-  const blogs = await getBlogs(true);
+  const [dbBlogs, vennerData] = await Promise.all([
+    getBlogs(true).catch(() => []),
+    getArticles(1, 50).catch(() => ({ articles: [] })),
+  ]);
+
+  const vennerBlogs: BlogPost[] = (vennerData?.articles || []).map(mapVennerToBlogPost);
+
+  // Deduplicate by slug, giving priority to Venner SEO articles
+  const existingSlugs = new Set<string>();
+  const combined: BlogPost[] = [];
+
+  for (const v of vennerBlogs) {
+    if (!existingSlugs.has(v.slug)) {
+      existingSlugs.add(v.slug);
+      combined.push(v);
+    }
+  }
+
+  for (const b of dbBlogs) {
+    if (!existingSlugs.has(b.slug)) {
+      existingSlugs.add(b.slug);
+      combined.push(b);
+    }
+  }
+
+  // Sort newest first
+  combined.sort((a, b) => {
+    const timeA = new Date(a.published_at || a.created_at || 0).getTime();
+    const timeB = new Date(b.published_at || b.created_at || 0).getTime();
+    return timeB - timeA;
+  });
 
   return (
     <div className="min-h-screen bg-[#F9F7F4] pt-28 pb-16">
@@ -54,8 +108,7 @@ export default async function BlogPage() {
       </div>
 
       {/* Main Blog List and Interactive Filters */}
-      <BlogListClient initialBlogs={blogs} />
+      <BlogListClient initialBlogs={combined} />
     </div>
   );
 }
-

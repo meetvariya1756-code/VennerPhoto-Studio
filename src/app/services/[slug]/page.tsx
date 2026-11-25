@@ -14,9 +14,9 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 interface ServicePageProps {
-  params: {
-    slug: string;
-  };
+    params: Promise<{
+      slug: string;
+  }>;
 }
 
 function normalizeService(srv: any) {
@@ -28,26 +28,26 @@ function normalizeService(srv: any) {
     heroImage: srv.hero_image_url || srv.thumbnail_image_url || srv.heroImage,
     thumbnailImage: srv.thumbnail_image_url || srv.hero_image_url || srv.heroImage,
     shortDescription: srv.short_description || srv.shortDescription,
-    fullDescription: srv.full_description 
-      ? (Array.isArray(srv.full_description) 
-          ? srv.full_description 
-          : [{ _type: 'block', children: [{ text: srv.full_description }] }])
+    fullDescription: srv.full_description
+      ? (Array.isArray(srv.full_description)
+        ? srv.full_description
+        : [{ _type: 'block', children: [{ text: srv.full_description }] }])
       : srv.fullDescription,
     isActive: srv.is_active !== undefined ? srv.is_active : srv.isActive,
     order: srv.display_order !== undefined ? srv.display_order : srv.order,
     packages: srv.packages
       ? srv.packages.map((pkg: any) => ({
-          ...pkg,
-          packageName: pkg.package_name || pkg.packageName,
-          price: pkg.price,
-          features: pkg.features || [],
-        }))
+        ...pkg,
+        packageName: pkg.package_name || pkg.packageName,
+        price: pkg.price,
+        features: pkg.features || [],
+      }))
       : undefined,
     gallery: srv.gallery
       ? srv.gallery.map((img: any) => ({
-          ...img,
-          image_url: img.image_url || img.image || (img.asset?._ref),
-        }))
+        ...img,
+        image_url: img.image_url || img.image || (img.asset?._ref),
+      }))
       : undefined,
   };
 }

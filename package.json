@@ -4,7 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/generate-deployed-info.mjs && next build --webpack",
+    "build:next": "next build --webpack",
+    "build:clean": "rm -rf .next && npm run build",
+    "deploy": "bash deploy.sh",
+    "version:generate": "node scripts/generate-deployed-info.mjs",
     "start": "next start",
     "lint": "eslint"
   },

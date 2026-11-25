@@ -1,7 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Only protect /admin routes (except /admin/login)
@@ -44,7 +44,7 @@ export async function middleware(request: NextRequest) {
       },
     });
 
-    // 2.5s timeout safety so Vercel edge never throws 504 GATEWAY_TIMEOUT / MIDDLEWARE_INVOCATION_TIMEOUT
+    // 2.5s timeout safety so edge never throws 504 GATEWAY_TIMEOUT
     const getUserPromise = supabase.auth.getUser();
     const timeoutPromise = new Promise<{ data: { user: null }; error: any }>((_, reject) =>
       setTimeout(() => reject(new Error('Auth Timeout')), 2500)
@@ -59,7 +59,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(loginUrl);
     }
   } catch (error) {
-    console.error('Middleware auth check error/timeout:', error);
+    console.error('Proxy auth check error/timeout:', error);
     const loginUrl = new URL('/admin/login', request.url);
     return NextResponse.redirect(loginUrl);
   }
