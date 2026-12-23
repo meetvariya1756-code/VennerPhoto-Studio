@@ -79,7 +79,7 @@ export default function PortfolioGrid({ photos }: PortfolioGridProps) {
                 src={photo.image}
                 fallbackType="photo"
                 fallbackIndex={index}
-                alt={photo.title}
+                alt={photo.altText || photo.title || 'Venner Photo Studio'}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="group-hover:scale-105 transition-transform duration-700 ease-out"
@@ -93,9 +93,11 @@ export default function PortfolioGrid({ photos }: PortfolioGridProps) {
                 <span className="text-[#C9A86C] font-sans text-xs tracking-widest uppercase font-semibold mb-1 block">
                   {photo.category.replace('-photography', '').replace('-', ' ')}
                 </span>
-                <h4 className="font-serif text-lg md:text-xl font-light tracking-wide leading-tight">
-                  {photo.title}
-                </h4>
+                {photo.title && (
+                  <h4 className="font-serif text-lg md:text-xl font-light tracking-wide leading-tight">
+                    {photo.title}
+                  </h4>
+                )}
               </div>
             </motion.div>
           ))}

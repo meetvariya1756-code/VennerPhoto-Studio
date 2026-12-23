@@ -77,7 +77,14 @@ export default function ImageWithFallback({
         fill={isFillMode}
         width={!isFillMode ? width : undefined}
         height={!isFillMode ? height : undefined}
-        unoptimized={resolvedSrc.startsWith('/uploads') || resolvedSrc.startsWith('data:')}
+        unoptimized={
+          resolvedSrc.startsWith('/uploads') ||
+          resolvedSrc.startsWith('data:') ||
+          (resolvedSrc.startsWith('http') &&
+            !resolvedSrc.includes('images.unsplash.com') &&
+            !resolvedSrc.includes('cdn.sanity.io') &&
+            !resolvedSrc.includes('res.cloudinary.com'))
+        }
         className={cn(
           'transition-all duration-300 ease-out',
           objectFit === 'contain' ? 'object-contain' : 'object-cover'

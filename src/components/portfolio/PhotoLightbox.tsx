@@ -81,7 +81,7 @@ export default function PhotoLightbox({
             src={photo.image}
             fallbackType="photo"
             fallbackIndex={index}
-            alt={photo.title}
+            alt={photo.altText || photo.title || 'Venner Photo Studio'}
             fill
             sizes="100vw"
             objectFit="contain"
@@ -94,9 +94,11 @@ export default function PhotoLightbox({
           <span className="text-[#C9A86C] font-sans text-xs tracking-widest uppercase font-semibold mb-1 block">
             {photo.category.replace('-photography', '').replace(/-/g, ' ')}
           </span>
-          <h3 className="font-serif text-lg md:text-xl font-light tracking-wide max-w-xl mx-auto break-words leading-relaxed">
-            {photo.title}
-          </h3>
+          {photo.title && (
+            <h3 className="font-serif text-lg md:text-xl font-light tracking-wide max-w-xl mx-auto break-words leading-relaxed">
+              {photo.title}
+            </h3>
+          )}
           {photo.altText && (
             <p className="text-xs text-neutral-400 mt-1.5 font-sans italic">{photo.altText}</p>
           )}

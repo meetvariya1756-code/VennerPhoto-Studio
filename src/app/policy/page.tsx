@@ -100,6 +100,7 @@ export default async function PolicyPage() {
           title="Privacy Policy & Terms"
           subtitle="Studio Guidelines"
           align="center"
+          as="h1"
         />
 
         <div className="bg-white border-t-4 border-t-[#C9A86C] border-x border-b border-neutral-200/60 p-8 md:p-12 shadow-xl shadow-neutral-100/40 rounded-b-2xl mt-12 max-w-none font-sans">

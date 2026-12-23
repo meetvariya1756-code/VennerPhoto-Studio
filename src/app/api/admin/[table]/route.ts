@@ -108,7 +108,10 @@ export async function GET(
       localData = localData.filter(item => item.slug === slug);
     }
 
-    const rowIdSet = new Set((rows || []).map(r => r.id));
+    const localMap = new Map(localData.filter(item => item && item.id).map(item => [item.id, item]));
+    rows = (rows || []).map(r => (r.id && localMap.has(r.id) ? { ...r, ...localMap.get(r.id) } : r));
+
+    const rowIdSet = new Set(rows.map(r => r.id));
     for (const localItem of localData) {
       if (localItem && localItem.id && !rowIdSet.has(localItem.id)) {
         rows.push(localItem);
@@ -228,9 +231,15 @@ export async function PUT(
 
     const validColumns = await getValidColumnsForTable(table);
     let updatedItem: any = null;
+    let pgError: any = null;
     try {
       const keys = Object.keys(body).filter(
-        k => k !== 'id' && body[k] !== undefined && (validColumns.size === 0 || validColumns.has(k))
+        k =>
+          k !== 'id' &&
+          k !== 'created_at' &&
+          k !== 'updated_at' &&
+          body[k] !== undefined &&
+          (validColumns.size === 0 || validColumns.has(k))
       );
 
       if (keys.length > 0) {
@@ -238,18 +247,24 @@ export async function PUT(
         const values = keys.map(k => body[k]);
         values.push(id);
 
-        const sql = `UPDATE public."${table}" SET ${setClauses}, updated_at = NOW() WHERE id = $${values.length} RETURNING *`;
+        const updatedAtClause =
+          validColumns.size === 0 || validColumns.has('updated_at') ? ', updated_at = NOW()' : '';
+        const sql = `UPDATE public."${table}" SET ${setClauses}${updatedAtClause} WHERE id = $${values.length} RETURNING *`;
         const result = await queryPg(sql, values);
         if (result && result.length > 0) {
           updatedItem = result[0];
         }
       }
-    } catch (pgErr) {
-      console.warn('PostgreSQL update notice:', pgErr);
+    } catch (err) {
+      pgError = err;
+      console.warn('PostgreSQL update notice:', err);
     }
 
     // Always sync localDb
     const localUpdated = updateLocal(table, id, body);
+    if (!updatedItem && !localUpdated && pgError) {
+      return NextResponse.json({ error: pgError.message || 'Database update error' }, { status: 500 });
+    }
     return NextResponse.json(updatedItem || localUpdated || { id, ...body });
   } catch (err: any) {
     console.warn('PUT /api/admin/[table] warning:', err?.message || err);

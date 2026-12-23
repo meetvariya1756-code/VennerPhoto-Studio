@@ -40,13 +40,20 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function mapVennerToBlogPost(a: VennerArticleSummary): BlogPost {
+  const imageUrl =
+    a.featuredImage?.url ||
+    (a as any).featured_image_url ||
+    (a as any).featured_image ||
+    (a as any).image ||
+    '/uploads/1788853159647_VAPW4871.jpg';
+
   return {
     id: a.id,
     title: a.title,
     slug: a.slug,
     excerpt: a.excerpt,
     content: '',
-    featured_image_url: a.featuredImage?.url || '/uploads/1788853159647_VAPW4871.jpg',
+    featured_image_url: imageUrl,
     category: a.category || 'Guides',
     author: 'Venner Photo Studio',
     is_published: true,

@@ -3,8 +3,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ServiceHero from '@/components/services/ServiceHero';
 import ServiceGallery from '@/components/services/ServiceGallery';
-import ServicePackages from '@/components/services/ServicePackages';
-import SectionHeader from '@/components/ui/SectionHeader';
+import ServiceDetailsSection from '@/components/services/ServiceDetailsSection';
 import { getServiceBySlug, getServices } from '@/lib/db';
 import { generateSiteMetadata } from '@/lib/metadata';
 import { MOCK_DATA } from '@/lib/sanity';
@@ -117,6 +116,13 @@ export default async function ServiceDetailPage({ params }: ServicePageProps) {
           />
         </div>
       </section>
+
+      {/* 3. Rich Editorial Details, Process & FAQs */}
+      <ServiceDetailsSection
+        serviceTitle={service.title}
+        serviceSlug={service.slug.current}
+        shortDescription={service.shortDescription}
+      />
 
       {/* 3. Direct Booking Call-to-action bottom deck */}
       <section className="py-16 border-t border-neutral-200/40 bg-[#1A1A1A] text-white text-center">

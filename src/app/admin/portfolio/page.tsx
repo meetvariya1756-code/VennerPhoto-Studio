@@ -98,9 +98,9 @@ export default function PortfolioAdminPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            title: rawFile.name.replace(/\.[^/.]+$/, ''),
+            title: '',
             image_url: uploadData.url,
-            category: 'wedding-photography',
+            category: filter !== 'all' ? filter : 'wedding-photography',
             is_featured: false,
             tags: [],
           }),
@@ -126,7 +126,10 @@ export default function PortfolioAdminPage() {
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editing),
+        body: JSON.stringify({
+          ...editing,
+          title: editing.title ?? '',
+        }),
       });
 
       if (!res.ok) {
@@ -186,7 +189,7 @@ export default function PortfolioAdminPage() {
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
             {uploading ? 'Uploading...' : 'Bulk Upload'}
           </button>
-          <button onClick={() => setEditing({ ...EMPTY })} className="flex items-center gap-2 bg-[#C9A86C] hover:bg-[#E5C483] text-[#1A1A1A] font-semibold text-sm px-5 py-2.5 rounded-lg transition-all shadow-sm">
+          <button onClick={() => setEditing({ ...EMPTY, category: filter !== 'all' ? filter : EMPTY.category })} className="flex items-center gap-2 bg-[#C9A86C] hover:bg-[#E5C483] text-[#1A1A1A] font-semibold text-sm px-5 py-2.5 rounded-lg transition-all shadow-sm">
             <Plus className="w-4 h-4" /> Add Photo
           </button>
         </div>
@@ -242,10 +245,6 @@ export default function PortfolioAdminPage() {
                 onUpload={(url) => setEditing({ ...editing, image_url: url })}
                 label="Upload Image File *"
               />
-              <div>
-                <label className="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">Title</label>
-                <input value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} className="w-full bg-white border border-neutral-300 rounded-lg px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#C9A86C] focus:ring-1 focus:ring-[#C9A86C]/30 transition-colors shadow-sm" />
-              </div>
               <div>
                 <label className="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">Category</label>
                 <select value={editing.category} onChange={e => setEditing({ ...editing, category: e.target.value })} className="w-full bg-white border border-neutral-300 rounded-lg px-4 py-2.5 text-sm text-[#1A1A1A] focus:outline-none focus:border-[#C9A86C] focus:ring-1 focus:ring-[#C9A86C]/30 transition-colors shadow-sm">

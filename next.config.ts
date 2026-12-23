@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
       // Supabase Storage — replace 'your-project-ref' pattern matches all Supabase projects
       { protocol: "https", hostname: "*.supabase.co" },
       { protocol: "https", hostname: "*.supabase.in" },
+      // External blog & CMS media (e.g. VennerSEO)
+      { protocol: "https", hostname: "**" },
     ],
   },
 };

@@ -73,7 +73,7 @@ export async function getArticles(page = 1, limit = 20): Promise<VennerArticlesR
   try {
     const res = await fetch(`${base}/articles?page=${page}&limit=${limit}`, {
       headers: getHeaders(),
-      next: { revalidate: 300, tags: ['venner'] },
+      next: { revalidate: 60, tags: ['venner'] },
     });
 
     if (!res.ok) {
@@ -99,14 +99,20 @@ export async function getArticle(slug: string): Promise<VennerArticleDetail | nu
   try {
     const res = await fetch(`${base}/articles/${encodeURIComponent(slug)}`, {
       headers: getHeaders(),
-      next: { revalidate: 300, tags: ['venner'] },
+      next: { revalidate: 60, tags: ['venner'] },
     });
 
     if (!res.ok) {
+      console.error(`Failed to fetch article '${slug}' from Venner SEO: ${res.status} ${res.statusText}`);
       return null;
     }
 
-    return await res.json();
+    const data = await res.json();
+    const article = data?.article || data?.data || data;
+    if (!article || !article.slug) {
+      return null;
+    }
+    return article;
   } catch (error) {
     console.error(`Error in getArticle for slug '${slug}':`, error);
     return null;

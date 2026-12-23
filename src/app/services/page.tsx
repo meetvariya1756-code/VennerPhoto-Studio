@@ -38,6 +38,7 @@ export default async function ServicesOverviewPage() {
           title="Creative Offerings"
           subtitle="Photography Collections"
           align="center"
+          as="h1"
         />
 
         {/* Dynamic services overview grid */}

@@ -7,6 +7,7 @@ interface SectionHeaderProps {
   align?: 'left' | 'center' | 'right';
   className?: string;
   light?: boolean;
+  as?: 'h1' | 'h2';
 }
 
 export default function SectionHeader({
@@ -15,6 +16,7 @@ export default function SectionHeader({
   align = 'center',
   className,
   light = false,
+  as: Heading = 'h2',
 }: SectionHeaderProps) {
   return (
     <div
@@ -33,14 +35,14 @@ export default function SectionHeader({
           {subtitle}
         </span>
       )}
-      <h2
+      <Heading
         className={cn(
           'font-serif text-3xl md:text-4xl lg:text-5xl font-light tracking-wide',
           light ? 'text-white' : 'text-[#1A1A1A]'
         )}
       >
         {title}
-      </h2>
+      </Heading>
       <div className="w-16 h-[2px] bg-[#C9A86C] mt-6" />
     </div>
   );

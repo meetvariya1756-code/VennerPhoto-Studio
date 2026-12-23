@@ -10,6 +10,7 @@ import BlogShareButtons from '@/components/blog/BlogShareButtons';
 import type { BlogPost } from '@/types';
 
 export const revalidate = 60;
+export const dynamicParams = true;
 
 interface BlogPageProps {
   params: Promise<{
@@ -186,7 +187,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
 
   // Render article content safely with paragraphs and headings (for local DB markdown-style blogs)
   const renderFormattedContent = (content: string) => {
-    const blocks = content.split('\n\n');
+    const blocks = (content || '').split('\n\n');
     return blocks.map((block, idx) => {
       const trimmed = block.trim();
       if (!trimmed) return null;
@@ -346,7 +347,7 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
           <div className="bg-white rounded-2xl p-8 md:p-12 border border-neutral-200/80 shadow-sm mb-12">
             <div
               className="article-content"
-              dangerouslySetInnerHTML={{ __html: vennerArticle.contentHtml }}
+              dangerouslySetInnerHTML={{ __html: vennerArticle.contentHtml || '' }}
             />
 
             {/* Tags Section */}
