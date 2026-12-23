@@ -41,7 +41,7 @@ export interface VennerArticleDetail {
     url: string;
     alt: string;
   } | null;
-  author?: string | null;
+  author?: string | { name?: string; jobTitle?: string; bio?: string; url?: string } | null;
   readingTimeMinutes?: number;
   publishedAt: string;
   updatedAt: string;

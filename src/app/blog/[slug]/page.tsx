@@ -46,6 +46,11 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
     const image = vennerArticle.featuredImage?.url || `${siteUrl}/logo.png`;
     const canonical = vennerArticle.url || fullUrl;
 
+    const authorName =
+      typeof vennerArticle.author === 'object' && vennerArticle.author !== null
+        ? vennerArticle.author.name || 'Venner Photo Studio'
+        : vennerArticle.author || 'Venner Photo Studio';
+
     return {
       title,
       description,
@@ -62,7 +67,7 @@ export async function generateMetadata({ params }: BlogPageProps): Promise<Metad
         type: 'article',
         publishedTime: vennerArticle.publishedAt,
         modifiedTime: vennerArticle.updatedAt,
-        authors: [vennerArticle.author || 'Venner Photo Studio'],
+        authors: [authorName],
         images: [
           {
             url: image,
@@ -314,7 +319,9 @@ export default async function BlogPostPage({ params }: BlogPageProps) {
             <span>•</span>
             <span className="flex items-center gap-1.5 text-neutral-600">
               <User className="w-3.5 h-3.5" />
-              {vennerArticle.author || 'Venner Photo Studio'}
+              {typeof vennerArticle.author === 'object' && vennerArticle.author !== null
+                ? vennerArticle.author.name || 'Venner Photo Studio'
+                : vennerArticle.author || 'Venner Photo Studio'}
             </span>
           </div>
 
